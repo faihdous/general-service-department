@@ -164,22 +164,6 @@ button:hover{
 .btn-danger{color:#fff;background:var(--danger)}
 .btn-success{color:#fff;background:var(--success)}
 
-/* ✅ زر برتقالي للإعدادات (بدون التأثير على باقي الأزرار) */
-.btn-orange{
-    color:#fff;
-    background:linear-gradient(135deg,#fb923c,#f97316);
-    box-shadow:0 10px 24px rgba(249,115,22,.30);
-    border-radius:12px;
-    padding:13px 18px;
-    font-size:14px;
-    font-weight:bold;
-    border:1px solid rgba(249,115,22,.45);
-}
-
-.btn-orange:hover{
-    filter:brightness(1.08);
-}
-
 /* زر الطباعة أعلى الكروت */
 .charts-print-top{
     color:#0b1f3a !important;
@@ -383,23 +367,78 @@ tr:hover td{background:#fafbfd}
 }
 .delete-item:hover{transform:translateY(-1px) scale(1.04)}
 
-/* ✅ Hide/Show settings by toggle */
-.settings-wrap{ display:none; }
-.settings-wrap.active{ display:block; }
-
-/* ✅ زر رجوع برتقالي */
-.back-btn{
-    color:#fff;
-    background:linear-gradient(135deg,#fb923c,#f97316);
-    border:1px solid rgba(249,115,22,.55);
-    border-radius:12px;
-    padding:10px 14px;
-    font-weight:900;
-    box-shadow:0 10px 22px rgba(249,115,22,.25);
+/* === التبويبات (نفس موقع الاستبيان) === */
+.tabs{
+    display:flex;
+    gap:4px;
+    margin-bottom:22px;
+    border-bottom:1px solid var(--border);
 }
+.tabs button{
+    flex:1;
+    min-height:50px;
+    padding:10px 8px;
+    color:var(--muted);
+    background:transparent;
+    border-bottom:3px solid transparent;
+    border-radius:10px 10px 0 0;
+    font-size:15px;
+    font-weight:bold;
+    white-space:nowrap;
+}
+.tabs button:hover{ transform:none; color:var(--navy); background:rgba(7,26,51,.04); }
+.tabs button[aria-selected=true]{ color:var(--navy); background:#fff; border-bottom-color:var(--gold); }
+.tabs button:focus-visible{ outline:2px solid var(--gold); outline-offset:-3px; }
+.tab-count{
+    display:inline-block;
+    min-width:24px;
+    padding:2px 7px;
+    margin-right:4px;
+    font-size:12px;
+    color:var(--navy);
+    background:#e3e9f1;
+    border-radius:999px;
+}
+.tab-panel[hidden]{ display:none; }
 
-.back-btn:hover{
-    filter:brightness(1.08);
+.panel-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-bottom:12px;
+}
+.panel-head .section-title{ margin:0; }
+
+/* حذف السجلات: آخر صفحة الإعدادات وبعيد عن الأزرار اليومية */
+.danger-zone{
+    margin-top:24px;
+    padding:20px 23px;
+    background:#fff;
+    border:1px solid #e5aaa5;
+    border-radius:13px;
+}
+.danger-zone h2{ margin:0 0 8px; color:var(--danger); font-size:19px; }
+.danger-zone p{ margin:0; color:var(--muted); line-height:1.8; font-size:14px; }
+.danger-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+    padding-top:14px;
+    margin-top:14px;
+    border-top:1px solid #edf0f4;
+}
+.btn-danger-light{
+    padding:11px 18px;
+    color:var(--danger);
+    background:#fff;
+    border:1px solid var(--danger);
+    border-radius:12px;
+    font-size:14px;
+    font-weight:bold;
 }
 
 /* Charts */
@@ -505,6 +544,8 @@ tr:hover td{background:#fafbfd}
     .card{padding:19px}
     .settings-grid{grid-template-columns:1fr}
     table{min-width:920px}
+    .tabs button{font-size:13px;padding:10px 3px}
+    .tab-count{margin-right:0}
 }
 </style>
 </head>
@@ -550,22 +591,17 @@ tr:hover td{background:#fafbfd}
         </div>
 
         <div id="adminPanel" class="admin-panel">
-            <h2 class="section-title">قائمة البلاغات الحالية</h2>
+            <div class="tabs" role="tablist">
+                <button type="button" role="tab" data-tab="current" aria-selected="true">البلاغات <span class="tab-count" id="currentCount">0</span></button>
+                <button type="button" role="tab" data-tab="archive" aria-selected="false">الأرشيف <span class="tab-count" id="archiveCount">0</span></button>
+                <button type="button" role="tab" data-tab="charts" aria-selected="false">الرسوم</button>
+                <button type="button" role="tab" data-tab="settings" aria-selected="false">الإعدادات</button>
+            </div>
 
-            <div class="toolbar" style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0;">
-                <button class="btn-success" onclick="exportArchiveExcel()">تنزيل الأرشيف</button>
-                <button class="btn-primary" onclick="refreshAdminPage()">تحديث الصفحة</button>
-                <button class="btn-danger" onclick="clearAllReports()">حذف البلاغات الحالية</button>
-                <button class="btn-danger" onclick="clearArchiveReports()">حذف الأرشيف</button>
-
-                <!-- ✅ زر إعدادات البلاغات برتقالي -->
-                <button
-                  class="btn-orange"
-                  type="button"
-                  onclick="openSettings()"
-                >
-                  إعدادات البلاغات
-                </button>
+            <section class="tab-panel" data-panel="current">
+            <div class="panel-head">
+                <h2 class="section-title">قائمة البلاغات الحالية</h2>
+                <button class="btn-primary" type="button" onclick="refreshAdminPage()">تحديث</button>
             </div>
 
             <div class="table-wrapper">
@@ -588,15 +624,37 @@ tr:hover td{background:#fafbfd}
                 </table>
             </div>
 
-            <!-- ✅ Settings wrap (hidden by default) -->
-            <div id="settingsWrap" class="settings-wrap">
-                <div class="settings">
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px;">
-                        <h2 style="margin:0; border-right:4px solid var(--gold); padding-right:13px;">إعدادات البلاغات</h2>
-                        <button class="back-btn" type="button" onclick="closeSettings()">
-                            رجوع
-                        </button>
-                    </div>
+            </section>
+
+            <section class="tab-panel" data-panel="archive" hidden>
+                <div class="panel-head">
+                    <h2 class="section-title">أرشيف البلاغات المنجزة</h2>
+                    <button class="btn-success" type="button" onclick="exportArchiveExcel()">تنزيل الأرشيف Excel</button>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>رقم البلاغ</th>
+                                <th>تاريخ الوصول</th>
+                                <th>تاريخ الإنجاز</th>
+                                <th>الإدارة أو الموقع</th>
+                                <th>نوع البلاغ</th>
+                                <th>وصف المشكلة</th>
+                                <th>اسم المبلغ</th>
+                                <th>رقم المبلغ</th>
+                                <th>القائم بالإنجاز</th>
+                                <th>الملاحظات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="archiveTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="tab-panel" data-panel="settings" hidden>
+                <div class="settings" style="margin-top:0">
+                    <h2 class="section-title">إعدادات البلاغات</h2>
 
                     <p class="description">أضف الإدارات وأنواع البلاغات التي ستظهر في نموذج البلاغ.</p>
 
@@ -620,9 +678,23 @@ tr:hover td{background:#fafbfd}
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="charts-section">
+                <div class="danger-zone">
+                    <h2>حذف السجلات</h2>
+                    <p>الحذف نهائي وما يرجع من هذه الصفحة. قبل الحذف تنزل نسخة Excel على جهازك، ولازم تكتب كلمة «حذف» للتأكيد.</p>
+                    <div class="danger-row">
+                        <span>كل الأرشيف (البلاغات المنجزة)</span>
+                        <button class="btn-danger-light" type="button" onclick="clearArchiveReports()">حذف الأرشيف</button>
+                    </div>
+                    <div class="danger-row">
+                        <span>كل البلاغات الحالية (قيد التنفيذ)</span>
+                        <button class="btn-danger-light" type="button" onclick="clearAllReports()">حذف البلاغات الحالية</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="tab-panel" data-panel="charts" hidden>
+            <div class="charts-section" style="margin-top:0">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
                 <h2 class="section-title" style="margin:0;">الرسوم البيانية (بيانات الأرشيف)</h2>
 
@@ -679,6 +751,7 @@ tr:hover td{background:#fafbfd}
 
               </div>
             </div>
+            </section>
 
         </div>
     </main>
@@ -933,13 +1006,19 @@ tr:hover td{background:#fafbfd}
       document.getElementById("detailsModal").style.display="none";
   }
 
-  window.openSettings = function(){
-    document.getElementById("settingsWrap").classList.add("active");
-  };
+  // ---------- التبويبات ----------
+  const tabButtons = document.querySelectorAll(".tabs button");
+  const tabPanels = document.querySelectorAll(".tab-panel");
+  let currentTab = "current";
 
-  window.closeSettings = function(){
-    document.getElementById("settingsWrap").classList.remove("active");
-  };
+  function selectTab(name){
+      currentTab = name;
+      tabButtons.forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+      tabPanels.forEach(p => { p.hidden = p.dataset.panel !== name; });
+      // الرسوم تحتاج التبويب يكون ظاهر عشان ينحسب مقاسها
+      if(name === "charts") renderCharts();
+  }
+  tabButtons.forEach(b => b.addEventListener("click", () => selectTab(b.dataset.tab)));
 
   function renderCharts(){
       const el1 = document.getElementById("chartTopLocations");
@@ -1473,10 +1552,33 @@ tr:hover td{background:#fafbfd}
           `).join("");
       }
 
-      // ✅Charts فقط عند الحاجة
-      if(updateCharts){
+      document.getElementById("currentCount").textContent = reports.length;
+      document.getElementById("archiveCount").textContent = archivedReports.length;
+      renderArchive();
+
+      // ✅Charts فقط عند الحاجة (وإذا تبويب الرسوم مفتوح)
+      if(updateCharts && currentTab === "charts"){
         renderCharts();
       }
+  }
+
+  function renderArchive(){
+      document.getElementById("archiveTableBody").innerHTML = archivedReports.length
+        ? archivedReports.map(r=>`
+              <tr>
+                  <td><span class="badge">${escapeHtml(formatBGNumber(r.reportNumber))}</span></td>
+                  <td>${formatDate(r.createdAt)}</td>
+                  <td>${formatDate(r.completedAt)}</td>
+                  <td>${escapeHtml(r.location)}</td>
+                  <td>${escapeHtml(r.type)}</td>
+                  <td>${escapeHtml(r.description)}</td>
+                  <td>${escapeHtml(r.reporterName)}</td>
+                  <td>${escapeHtml(r.reporterPhone)}</td>
+                  <td>${escapeHtml(r.technician)}</td>
+                  <td>${escapeHtml(r.notes)}</td>
+              </tr>
+          `).join("")
+        : `<tr><td colspan="10" class="empty">الأرشيف فارغ.</td></tr>`;
   }
 
   // ---------- Auth ----------
@@ -1524,7 +1626,7 @@ tr:hover td{background:#fafbfd}
       document.getElementById("adminPassword").value="";
       document.getElementById("adminEmail").value="";
 
-      document.getElementById("settingsWrap").classList.remove("active");
+      selectTab("current");
   }
 
   // ---------- Actions ----------
@@ -1561,13 +1663,8 @@ tr:hover td{background:#fafbfd}
       }
   };
 
-  window.exportArchiveExcel = function(){
-      if(!archivedReports.length){
-          alert("لا توجد بلاغات مؤرشفة.");
-          return;
-      }
-
-      const rows=archivedReports.map(report=>({
+  function exportExcel(list, sheetName, fileName){
+      const rows=list.map(report=>({
           "رقم البلاغ": report.reportNumber ?? "",
           "تاريخ الوصول":formatDate(report.createdAt),
           "تاريخ الإنجاز":formatDate(report.completedAt),
@@ -1578,13 +1675,21 @@ tr:hover td{background:#fafbfd}
           "رقم المبلغ":report.reporterPhone || "",
           "القائم بالإنجاز":report.technician || "",
           "الملاحظات":report.notes || "",
-          "الحالة":report.status || "مكتمل"
+          "الحالة":report.status || ""
       }));
 
       const sheet=XLSX.utils.json_to_sheet(rows);
       const book=XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(book,sheet,"الأرشيف");
-      XLSX.writeFile(book,"أرشيف_البلاغات.xlsx");
+      XLSX.utils.book_append_sheet(book,sheet,sheetName);
+      XLSX.writeFile(book,fileName);
+  }
+
+  window.exportArchiveExcel = function(){
+      if(!archivedReports.length){
+          alert("لا توجد بلاغات مؤرشفة.");
+          return;
+      }
+      exportExcel(archivedReports,"الأرشيف","أرشيف_البلاغات.xlsx");
   };
 
   window.refreshAdminPage = async function(){
@@ -1598,54 +1703,67 @@ tr:hover td{background:#fafbfd}
       }
   };
 
-  window.clearAllReports = async function(){
-      if(!reports.length){
-          alert("لا توجد بلاغات حالية.");
-          return;
-      }
-      if(!confirm("هل أنت متأكد من حذف جميع البلاغات الحالية؟")) return;
-
+  // الحذف: كتابة كلمة «حذف»، ثم تنزيل نسخة، ثم حذف نفس البلاغات اللي نزلت بالنسخة فقط
+  async function deleteWithBackup(getList, label, sheetName, filePrefix){
       try{
-          const { error } = await supabase
-            .from("reports")
-            .delete()
-            .eq("status","قيد التنفيذ");
-
-          if(error) throw error;
-
           await fetchReportsFromDB();
-          // ✅ بعد الحذف: الرسوم تعتمد على الأرشيف وبنفس الوقت (آمن) نحدث الكل
           renderAdmin({ updateCharts: true });
       }catch(e){
           console.error(e);
-          alert("حدث خطأ أثناء حذف البلاغات الحالية. تأكد من RLS/Policies.");
-      }
-  };
-
-  window.clearArchiveReports = async function(){
-      if(!archivedReports.length){
-          alert("لا توجد بلاغات مؤرشفة.");
+          alert("تعذر جلب البلاغات، وما انحذف شي. حاول مرة ثانية.");
           return;
       }
-      if(!confirm("هل أنت متأكد من حذف جميع البلاغات المؤرشفة؟")) return;
+
+      const list = getList().slice();
+      if(!list.length){
+          alert("لا توجد بلاغات للحذف.");
+          return;
+      }
+
+      const typed = prompt(`⚠️ بيتم حذف ${label} نهائياً: ${list.length} بلاغ.\nللتأكيد اكتب كلمة: حذف`);
+      if(typed === null) return;
+      if(typed.trim() !== "حذف"){
+          alert("ما انحذف شي، لأن الكلمة غير مطابقة.");
+          return;
+      }
 
       try{
-          const { error } = await supabase
-            .from("reports")
-            .delete()
-            .eq("status","مكتمل");
-
-          if(error) throw error;
-
-          await fetchReportsFromDB();
-          // ✅ الأرشيف تغير: لازم نحدث الرسوم
-          renderAdmin({ updateCharts: true });
-          alert("تم حذف الأرشيف بنجاح ✅");
+          exportExcel(list, sheetName, `${filePrefix}_${new Date().toLocaleDateString("en-CA")}.xlsx`);
       }catch(e){
           console.error(e);
-          alert("حدث خطأ أثناء حذف الأرشيف. تأكد من RLS/Policies.");
+          alert("تعذر تنزيل النسخة، فما انحذف شي.");
+          return;
       }
-  };
+
+      let failed = false;
+      try{
+          for(let i=0;i<list.length;i+=100){
+              const { error } = await supabase
+                .from("reports")
+                .delete()
+                .in("id", list.slice(i,i+100).map(r=>r.id));
+              if(error) throw error;
+          }
+      }catch(e){
+          console.error(e);
+          failed = true;
+      }
+
+      try{
+          await fetchReportsFromDB();
+          renderAdmin({ updateCharts: true });
+      }catch(e){ console.error(e); }
+
+      alert(failed
+        ? "حدث خطأ أثناء الحذف، ويمكن انحذف جزء من البلاغات. النسخة موجودة في التنزيلات."
+        : "تم الحذف. النسخة موجودة في التنزيلات.");
+  }
+
+  window.clearAllReports = () =>
+      deleteWithBackup(() => reports, "كل البلاغات الحالية", "البلاغات الحالية", "نسخة_البلاغات_الحالية");
+
+  window.clearArchiveReports = () =>
+      deleteWithBackup(() => archivedReports, "كل الأرشيف", "الأرشيف", "نسخة_الأرشيف");
 
   // bind windows
   window.showAlert = showAlert;
@@ -1659,7 +1777,6 @@ tr:hover td{background:#fafbfd}
 
   // init
   renderSettings();
-  document.getElementById("settingsWrap").classList.remove("active");
 </script>
 
 </body>
