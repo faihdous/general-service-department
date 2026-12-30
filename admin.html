@@ -454,6 +454,7 @@ tr:hover td{background:#fafbfd}
 }
 
 .chart-card{
+  min-width:0;
   background:rgba(255,255,255,.97);
   border:1px solid rgba(221,231,245,.9);
   border-radius:16px;
@@ -594,7 +595,6 @@ tr:hover td{background:#fafbfd}
             <div class="tabs" role="tablist">
                 <button type="button" role="tab" data-tab="current" aria-selected="true">البلاغات <span class="tab-count" id="currentCount">0</span></button>
                 <button type="button" role="tab" data-tab="archive" aria-selected="false">الأرشيف <span class="tab-count" id="archiveCount">0</span></button>
-                <button type="button" role="tab" data-tab="charts" aria-selected="false">الرسوم</button>
                 <button type="button" role="tab" data-tab="settings" aria-selected="false">الإعدادات</button>
             </div>
 
@@ -624,6 +624,64 @@ tr:hover td{background:#fafbfd}
                 </table>
             </div>
 
+
+            <div class="charts-section">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+                <h2 class="section-title" style="margin:0;">الرسوم البيانية (بيانات الأرشيف)</h2>
+
+                <button
+                  class="btn-secondary charts-print-top"
+                  type="button"
+                  style="padding:10px 14px;border-radius:12px;font-weight:900;"
+                  onclick="printAllChartsCards()"
+                >
+                  طباعة الرسوم الثلاثة
+                </button>
+              </div>
+
+              <div class="charts-grid">
+
+                <div class="chart-card" id="chartCardTopLocations">
+                  <div class="chart-header-row">
+                    <h3 style="margin:0;">معدل البلاغات حسب الإدارة</h3>
+                    <button class="btn-secondary print-btn"
+                            style="padding:10px 14px;border-radius:12px;"
+                            onclick="printChartCard('chartCardTopLocations')"
+                            type="button">
+                      طباعة
+                    </button>
+                  </div>
+                  <canvas id="chartTopLocations" height="160"></canvas>
+                </div>
+
+                <div class="chart-card" id="chartCardTopReporter">
+                  <div class="chart-header-row">
+                    <h3 style="margin:0;">أكثر شخص يطلب إصلاحات</h3>
+                    <button class="btn-secondary print-btn"
+                            style="padding:10px 14px;border-radius:12px;"
+                            onclick="printChartCard('chartCardTopReporter')"
+                            type="button">
+                      طباعة
+                    </button>
+                  </div>
+                  <canvas id="chartTopReporter" height="160"></canvas>
+                </div>
+
+                <div class="chart-card" id="chartCardTopPendingTypes">
+                  <div class="chart-header-row">
+                    <h3 style="margin:0;">الأعطال الأكثر تكرارا</h3>
+                    <button class="btn-secondary print-btn"
+                            style="padding:10px 14px;border-radius:12px;"
+                            onclick="printChartCard('chartCardTopPendingTypes')"
+                            type="button">
+                      طباعة
+                    </button>
+                  </div>
+                  <canvas id="chartTopPendingTypes" height="160"></canvas>
+                </div>
+
+              </div>
+            </div>
             </section>
 
             <section class="tab-panel" data-panel="archive" hidden>
@@ -693,65 +751,6 @@ tr:hover td{background:#fafbfd}
                 </div>
             </section>
 
-            <section class="tab-panel" data-panel="charts" hidden>
-            <div class="charts-section" style="margin-top:0">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
-                <h2 class="section-title" style="margin:0;">الرسوم البيانية (بيانات الأرشيف)</h2>
-
-                <button
-                  class="btn-secondary charts-print-top"
-                  type="button"
-                  style="padding:10px 14px;border-radius:12px;font-weight:900;"
-                  onclick="printAllChartsCards()"
-                >
-                  طباعة الرسوم الثلاثة
-                </button>
-              </div>
-
-              <div class="charts-grid">
-
-                <div class="chart-card" id="chartCardTopLocations">
-                  <div class="chart-header-row">
-                    <h3 style="margin:0;">معدل البلاغات حسب الإدارة</h3>
-                    <button class="btn-secondary print-btn"
-                            style="padding:10px 14px;border-radius:12px;"
-                            onclick="printChartCard('chartCardTopLocations')"
-                            type="button">
-                      طباعة
-                    </button>
-                  </div>
-                  <canvas id="chartTopLocations" height="160"></canvas>
-                </div>
-
-                <div class="chart-card" id="chartCardTopReporter">
-                  <div class="chart-header-row">
-                    <h3 style="margin:0;">أكثر شخص يطلب إصلاحات</h3>
-                    <button class="btn-secondary print-btn"
-                            style="padding:10px 14px;border-radius:12px;"
-                            onclick="printChartCard('chartCardTopReporter')"
-                            type="button">
-                      طباعة
-                    </button>
-                  </div>
-                  <canvas id="chartTopReporter" height="160"></canvas>
-                </div>
-
-                <div class="chart-card" id="chartCardTopPendingTypes">
-                  <div class="chart-header-row">
-                    <h3 style="margin:0;">الأعطال الأكثر تكرارا</h3>
-                    <button class="btn-secondary print-btn"
-                            style="padding:10px 14px;border-radius:12px;"
-                            onclick="printChartCard('chartCardTopPendingTypes')"
-                            type="button">
-                      طباعة
-                    </button>
-                  </div>
-                  <canvas id="chartTopPendingTypes" height="160"></canvas>
-                </div>
-
-              </div>
-            </div>
-            </section>
 
         </div>
     </main>
@@ -1016,7 +1015,7 @@ tr:hover td{background:#fafbfd}
       tabButtons.forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
       tabPanels.forEach(p => { p.hidden = p.dataset.panel !== name; });
       // الرسوم تحتاج التبويب يكون ظاهر عشان ينحسب مقاسها
-      if(name === "charts") renderCharts();
+      if(name === "current") renderCharts();
   }
   tabButtons.forEach(b => b.addEventListener("click", () => selectTab(b.dataset.tab)));
 
@@ -1556,8 +1555,8 @@ tr:hover td{background:#fafbfd}
       document.getElementById("archiveCount").textContent = archivedReports.length;
       renderArchive();
 
-      // ✅Charts فقط عند الحاجة (وإذا تبويب الرسوم مفتوح)
-      if(updateCharts && currentTab === "charts"){
+      // ✅Charts فقط عند الحاجة (وإذا تبويب البلاغات مفتوح)
+      if(updateCharts && currentTab === "current"){
         renderCharts();
       }
   }
